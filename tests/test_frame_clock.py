@@ -125,7 +125,8 @@ class TestFrameClockRealTime(TestCase):
         started = time.perf_counter()
         for _ in range(60):
             clock.tick()
-        # 60 frames are 0.998 s, and the passes never take less: they wait for the real clock. A loaded machine can
-        # oversleep any of them by any amount, so there is no upper bound here (the fake-clock tests above pin the
-        # pacing exactly, and a pass that never ends is the test timeout's)
-        self.assertGreaterEqual(time.perf_counter() - started, 59 / NES_FPS)
+        # The first tick doesn't wait, so it can come at the very end of a frame: then the 60 passes span only 59 frames.
+        # The game clock counts whole milliseconds, so they can also measure a fraction of one short: allow 2 ms. A loaded
+        # machine can oversleep any of them by any amount, so there is no upper bound here (the fake-clock tests above pin
+        # the pacing exactly, and a pass that never ends is the test timeout's)
+        self.assertGreaterEqual(time.perf_counter() - started, 59 / NES_FPS - 0.002)
